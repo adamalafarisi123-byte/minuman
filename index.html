@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Catatan Penjualan Kopi</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #2A1810;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    background: #EDE3D3;
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    background: #2A1810;
+    padding: 28px 20px 22px;
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-title h1 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 24px;
+    color: #F0E6D6;
+    letter-spacing: 0.3px;
+  }
+  .header p {
+    margin: 6px 0 0 36px;
+    color: #B8A48C;
+    font-size: 13px;
+  }
+  .datenav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #3A2418;
+    padding: 12px 16px;
+    color: #F0E6D6;
+  }
+  .datenav button {
+    background: none;
+    border: none;
+    color: #D9A25C;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 10px;
+  }
+  .datenav button:disabled { opacity: 0.35; cursor: default; }
+  .datenav .dateinfo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .today-link {
+    background: none;
+    border: none;
+    color: #8B6F4E;
+    font-size: 12px;
+    padding: 8px 16px 0;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: underline;
+    display: block;
+    margin: 0 auto;
+  }
+  .totalcard {
+    padding: 18px 20px 6px;
+  }
+  .totalcard-inner {
+    background: #2A1810;
+    border-radius: 14px;
+    padding: 18px 20px;
+    color: #F0E6D6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .totalcard-label {
+    font-size: 11px;
+    color: #B8A48C;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .totalcard-value {
+    font-size: 28px;
+    font-family: Georgia, serif;
+    color: #D9A25C;
+    margin-top: 2px;
+  }
+  .totalcard-right {
+    text-align: right;
+    font-size: 12px;
+    color: #B8A48C;
+  }
+  .form {
+    padding: 14px 20px;
+  }
+  .form-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  input {
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid #D9CBAE;
+    background: #F7F1E6;
+    font-size: 14px;
+    color: #2A1810;
+    outline: none;
+    width: 100%;
+  }
+  .add-btn {
+    flex: 0 0 48px;
+    background: #B8763E;
+    border: none;
+    border-radius: 10px;
+    color: #F0E6D6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+  }
+  .errmsg { color: #A6453A; font-size: 12px; margin-top: 6px; }
+  .list-wrap { flex: 1; padding: 4px 20px 24px; }
+  .empty {
+    text-align: center;
+    color: #8B6F4E;
+    padding: 40px 20px;
+    font-size: 13px;
+    border: 1px dashed #C9B896;
+    border-radius: 12px;
+  }
+  .receipt {
+    background: #F7F1E6;
+    border-radius: 12px;
+    border: 1px solid #D9CBAE;
+    overflow: hidden;
+  }
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px dashed #D9CBAE;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-nama { font-size: 14px; color: #2A1810; font-weight: 600; }
+  .item-nama .qty { color: #8B6F4E; }
+  .item-waktu { font-size: 11px; color: #A08A66; }
+  .item-right { display: flex; align-items: center; gap: 10px; }
+  .item-harga { font-size: 14px; color: #2A1810; font-family: Georgia, serif; }
+  .del-btn {
+    background: none;
+    border: none;
+    color: #A6453A;
+    cursor: pointer;
+    padding: 4px;
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-title">
+      <span style="font-size:22px;">☕</span>
+      <h1>Catatan Penjualan</h1>
+    </div>
+    <p>Setiap gelas, tercatat rapi</p>
+  </div>
+
+  <div class="datenav">
+    <button id="prevBtn" aria-label="Hari sebelumnya">←</button>
+    <div class="dateinfo">
+      <span>📅</span>
+      <span id="dateLabel"></span>
+    </div>
+    <button id="nextBtn" aria-label="Hari berikutnya">→</button>
+  </div>
+  <button id="todayBtn" class="today-link" style="display:none;">Kembali ke hari ini</button>
+
+  <div class="totalcard">
+    <div class="totalcard-inner">
+      <div>
+        <div class="totalcard-label">Total Penjualan</div>
+        <div class="totalcard-value" id="totalValue">Rp0</div>
+      </div>
+      <div class="totalcard-right">
+        <div style="margin-bottom:4px;">📈</div>
+        <div id="totalCup">0 item terjual</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form">
+    <div class="form-row">
+      <input id="namaInput" placeholder="Nama menu (mis. Kopi Susu)" />
+    </div>
+    <div class="form-row">
+      <input id="hargaInput" placeholder="Harga" inputmode="numeric" style="flex:2" />
+      <input id="qtyInput" placeholder="Qty" inputmode="numeric" style="flex:1;text-align:center" value="1" />
+      <button class="add-btn" id="addBtn" aria-label="Tambah transaksi">+</button>
+    </div>
+    <div class="errmsg" id="errMsg"></div>
+  </div>
+
+  <div class="list-wrap" id="listWrap"></div>
+</div>
+
+<script>
+  function todayKey(d) {
+    d = d || new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function formatRupiah(n) {
+    return 'Rp' + Number(n || 0).toLocaleString('id-ID');
+  }
+
+  function formatTanggal(key) {
+    const d = new Date(key + 'T00:00:00');
+    return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  let dateKey = todayKey();
+
+  function storageKey(key) { return 'penjualan:' + key; }
+
+  function loadItems(key) {
+    try {
+      const raw = localStorage.getItem(storageKey(key));
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveItems(key, items) {
+    try {
+      localStorage.setItem(storageKey(key), JSON.stringify(items));
+    } catch (e) {
+      document.getElementById('errMsg').textContent = 'Gagal menyimpan data di perangkat ini.';
+    }
+  }
+
+  function render() {
+    document.getElementById('dateLabel').textContent = formatTanggal(dateKey);
+    document.getElementById('nextBtn').disabled = dateKey === todayKey();
+    document.getElementById('todayBtn').style.display = dateKey === todayKey() ? 'none' : 'block';
+
+    const items = loadItems(dateKey);
+    const total = items.reduce((s, it) => s + it.harga * it.qty, 0);
+    const totalCup = items.reduce((s, it) => s + it.qty, 0);
+    document.getElementById('totalValue').textContent = formatRupiah(total);
+    document.getElementById('totalCup').textContent = totalCup + ' item terjual';
+
+    const listWrap = document.getElementById('listWrap');
+    if (items.length === 0) {
+      listWrap.innerHTML = '<div class="empty">Belum ada transaksi di hari ini.<br/>Tambahkan penjualan pertama kamu di atas.</div>';
+      return;
+    }
+    let html = '<div class="receipt">';
+    items.forEach(it => {
+      html += '<div class="item-row">' +
+        '<div>' +
+          '<div class="item-nama">' + escapeHtml(it.nama) + (it.qty > 1 ? ' <span class="qty">×' + it.qty + '</span>' : '') + '</div>' +
+          '<div class="item-waktu">' + it.waktu + '</div>' +
+        '</div>' +
+        '<div class="item-right">' +
+          '<div class="item-harga">' + formatRupiah(it.harga * it.qty) + '</div>' +
+          '<button class="del-btn" data-id="' + it.id + '" aria-label="Hapus">🗑</button>' +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+    listWrap.innerHTML = html;
+
+    listWrap.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const newItems = loadItems(dateKey).filter(it => it.id !== id);
+        saveItems(dateKey, newItems);
+        render();
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById('addBtn').addEventListener('click', () => {
+    const namaInput = document.getElementById('namaInput');
+    const hargaInput = document.getElementById('hargaInput');
+    const qtyInput = document.getElementById('qtyInput');
+    const errMsg = document.getElementById('errMsg');
+
+    const nama = namaInput.value.trim();
+    const harga = Number(hargaInput.value);
+    const qty = Math.max(1, Number(qtyInput.value) || 1);
+
+    if (!nama || !harga || harga <= 0) {
+      errMsg.textContent = 'Isi nama menu dan harga dulu ya.';
+      return;
+    }
+    errMsg.textContent = '';
+
+    const newItem = {
+      id: Date.now().toString(36),
+      nama: nama,
+      harga: harga,
+      qty: qty,
+      waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    };
+    const items = loadItems(dateKey);
+    items.push(newItem);
+    saveItems(dateKey, items);
+
+    namaInput.value = '';
+    hargaInput.value = '';
+    qtyInput.value = '1';
+    render();
+  });
+
+  document.getElementById('hargaInput').addEventListener('input', function() {
+    this.value = this.value.replace(/[^0-9]/g, '');
+  });
+  document.getElementById('qtyInput').addEventListener('input', function() {
+    this.value = this.value.replace(/[^0-9]/g, '');
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    const d = new Date(dateKey + 'T00:00:00');
+    d.setDate(d.getDate() - 1);
+    dateKey = todayKey(d);
+    render();
+  });
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if (dateKey === todayKey()) return;
+    const d = new Date(dateKey + 'T00:00:00');
+    d.setDate(d.getDate() + 1);
+    dateKey = todayKey(d);
+    render();
+  });
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    dateKey = todayKey();
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
